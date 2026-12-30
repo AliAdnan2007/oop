@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>C++ Interactive Course | دورة C++ التفاعلية</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI', Tahoma, sans-serif; }
+body { background:linear-gradient(135deg,#667eea 0%,#764ba2 100%); min-height:100vh; padding:20px; color:#333; }
+.container { max-width:950px; margin:0 auto; background:#fff; border-radius:20px; box-shadow:0 20px 60px rgba(0,0,0,0.3); overflow:hidden; }
+.header { background:linear-gradient(135deg,#1e3c72,#2a5298); color:#fff; padding:30px; text-align:center; }
+.header h1 { font-size:28px; margin-bottom:10px; }
+.header p { font-size:15px; opacity:0.9; line-height:1.6; }
+.part-badge { display:inline-block; background:rgba(255,255,255,0.2); padding:6px 18px; border-radius:20px; margin-top:10px; font-size:14px; font-weight:600; }
+.progress-bar { height:10px; background:#e0e0e0; position:relative; }
+.progress { height:100%; background:linear-gradient(90deg,#11998e,#38ef7d); transition:width 0.4s; width:0%; }
+.quiz-area { padding:30px; min-height:450px; }
+.q-counter { text-align:center; font-size:14px; color:#666; margin-bottom:15px; font-weight:600; }
+.question-box { background:#f8f9ff; border-left:5px solid #667eea; padding:25px; border-radius:10px; margin-bottom:20px; }
+.question-box .en { font-size:18px; font-weight:600; color:#1e3c72; margin-bottom:12px; line-height:1.5; }
+.question-box .ar { font-size:17px; color:#555; direction:rtl; text-align:right; font-weight:500; line-height:1.7; padding-top:10px; border-top:1px dashed #ddd; }
+.options { display:flex; flex-direction:column; gap:12px; margin-bottom:20px; }
+.option { padding:15px 20px; background:#fff; border:2px solid #ddd; border-radius:10px; cursor:pointer; transition:all 0.3s; font-size:16px; display:flex; align-items:center; gap:12px; }
+.option:hover { border-color:#667eea; background:#f0f4ff; transform:translateX(5px); }
+.option.selected { border-color:#667eea; background:#e8eeff; }
+.option.correct { border-color:#11998e; background:#d4f5e9; }
+.option.wrong { border-color:#e74c3c; background:#fde4e1; }
+.option .letter { display:inline-flex; justify-content:center; align-items:center; width:32px; height:32px; border-radius:50%; background:#667eea; color:#fff; font-weight:bold; flex-shrink:0; }
+.option.correct .letter { background:#11998e; }
+.option.wrong .letter { background:#e74c3c; }
+.tf-options { display:flex; gap:15px; }
+.tf-btn { flex:1; padding:18px; background:#fff; border:2px solid #ddd; border-radius:10px; cursor:pointer; font-size:18px; font-weight:600; transition:all 0.3s; text-align:center; }
+.tf-btn:hover { border-color:#667eea; }
+.tf-btn.selected { border-color:#667eea; background:#e8eeff; }
+.tf-btn.correct { border-color:#11998e; background:#d4f5e9; color:#0a6847; }
+.tf-btn.wrong { border-color:#e74c3c; background:#fde4e1; color:#a4161a; }
+.nav-buttons { display:flex; justify-content:flex-end; gap:15px; margin-top:20px; }
+.btn { padding:14px 35px; border:none; border-radius:10px; font-size:16px; font-weight:600; cursor:pointer; transition:all 0.3s; }
+.btn-next { background:linear-gradient(135deg,#11998e,#38ef7d); color:#fff; }
+.btn-next:hover:not(:disabled) { transform:translateY(-2px); box-shadow:0 10px 20px rgba(17,153,142,0.3); }
+.btn-next:disabled { opacity:0.5; cursor:not-allowed; }
+.result-box { text-align:center; padding:30px 20px; }
+.result-box h2 { font-size:30px; color:#1e3c72; margin-bottom:10px; }
+.result-box .sub { font-size:16px; color:#666; margin-bottom:25px; direction:rtl; }
+.score-circle { width:200px; height:200px; border-radius:50%; background:linear-gradient(135deg,#667eea,#764ba2); color:#fff; display:flex; flex-direction:column; justify-content:center; align-items:center; margin:20px auto; box-shadow:0 15px 40px rgba(102,126,234,0.4); }
+.score-circle .num { font-size:56px; font-weight:bold; }
+.score-circle .label { font-size:14px; opacity:0.9; }
+.score-details { display:flex; justify-content:center; gap:30px; margin:25px 0; flex-wrap:wrap; }
+.detail-box { background:#f8f9ff; padding:15px 25px; border-radius:10px; border-left:4px solid #667eea; }
+.detail-box .val { font-size:24px; font-weight:bold; color:#1e3c72; }
+.detail-box .lbl { font-size:13px; color:#666; }
+.btn-restart { background:linear-gradient(135deg,#e74c3c,#c0392b); color:#fff; margin-top:15px; }
+.footer { background:#1e3c72; color:#fff; text-align:center; padding:18px; font-size:15px; font-weight:600; letter-spacing:1px; }
+.feedback { padding:12px 15px; border-radius:8px; margin-top:12px; font-weight:600; display:none; font-size:15px; }
+.feedback.show { display:block; }
+.feedback.correct { background:#d4f5e9; color:#0a6847; border-left:4px solid #11998e; }
+.feedback.wrong { background:#fde4e1; color:#a4161a; border-left:4px solid #e74c3c; }
+.part-intro { text-align:center; padding:40px 20px; }
+.part-intro h2 { font-size:28px; color:#1e3c72; margin-bottom:15px; }
+.part-intro p { font-size:16px; color:#555; line-height:1.8; margin-bottom:10px; }
+.part-intro .icon { font-size:60px; margin-bottom:15px; }
+.btn-start { background:linear-gradient(135deg,#667eea,#764ba2); color:#fff; padding:14px 40px; margin-top:20px; }
+</style>
+</head>
+<body>
+<div class="container">
+<div class="header">
+<h1>📘 C++ Interactive Course</h1>
+<p>دورة C++ التفاعلية الشاملة | 100 Questions from Summaries</p>
+<div class="part-badge" id="partBadge">Part 1 / الجزء 1</div>
+</div>
+<div class="progress-bar"><div class="progress" id="progress"></div></div>
+<div class="quiz-area" id="quizArea"></div>
+<div class="footer">DEV BY: ali Adnan</div>
+</div>
+
+<script>
+const questions = [
+// ============ PART 1: Functions, Pointers, Arrays (17 questions) - From Summary 1 ============
+{type:'mcq', part:1, en:'What is a function in C++?', ar:'ما هي الدالة في C++؟', opts:['A named block of code that performs a task and can be reused','A type of variable','A kind of loop','A data structure'], correct:0},
+{type:'tf', part:1, en:'A function with return type "void" returns nothing.', ar:'الدالة التي نوع إرجاعها void لا تُرجع شيئاً.', correct:true},
+{type:'mcq', part:1, en:'What is a function prototype?', ar:'ما هو نموذج الدالة (prototype)؟', opts:['A declaration before main() like int add(int,int);','The full function body','A variable name','A class method'], correct:0},
+{type:'tf', part:1, en:'Passing by value creates a copy, so the original variable is unchanged.', ar:'التمرير بالقيمة ينشئ نسخة، لذا المتغير الأصلي لا يتغير.', correct:true},
+{type:'mcq', part:1, en:'How do we pass by reference in C++?', ar:'كيف نمرر بالمرجع في C++؟', opts:['Using the symbol &','Using the symbol *','Using the symbol #','Using the symbol @'], correct:0},
+{type:'tf', part:1, en:'When passing by reference (&), the original variable can be changed.', ar:'عند التمرير بالمرجع (&) يمكن تغيير المتغير الأصلي.', correct:true},
+{type:'mcq', part:1, en:'Function overloading means:', ar:'التحميل الزائد للدوال يعني:', opts:['Same name with different parameters (number, type or order)','Same name with same parameters','Different names for same task','Using pointers only'], correct:0},
+{type:'tf', part:1, en:'In function overloading, return type alone is enough to distinguish functions.', ar:'في التحميل الزائد، نوع الإرجاع وحده يكفي للتمييز بين الدوال.', correct:false},
+{type:'mcq', part:1, en:'What is a pointer?', ar:'ما هو المؤشر (pointer)؟', opts:['A variable that stores the address of another variable','A type of loop','A class','A function name'], correct:0},
+{type:'mcq', part:1, en:'What does the symbol &n mean?', ar:'ماذا يعني الرمز &n؟', opts:['The address of n','The value of n','A pointer to n','Nothing'], correct:0},
+{type:'mcq', part:1, en:'What does the symbol *p mean?', ar:'ماذا يعني الرمز *p؟', opts:['The value stored at the address p points to','The address of p','A new pointer','Nothing'], correct:0},
+{type:'tf', part:1, en:'nullptr means the pointer points to nothing.', ar:'nullptr يعني أن المؤشر لا يشير إلى شيء.', correct:true},
+{type:'mcq', part:1, en:'What does int **pp mean?', ar:'ماذا يعني int **pp؟', opts:['A pointer to a pointer','A double value','An array of two elements','Nothing'], correct:0},
+{type:'mcq', part:1, en:'If int v[4]={10,20,30,40}; and int *p=v; then *p equals:', ar:'إذا كان int v[4]={10,20,30,40}; و int *p=v; فإن *p تساوي:', opts:['10','20','30','40'], correct:0},
+{type:'mcq', part:1, en:'In the same example, *(p+1) equals:', ar:'في نفس المثال، *(p+1) تساوي:', opts:['10','20','30','40'], correct:1},
+{type:'tf', part:1, en:'For a pointer p, p[2] is the same as *(p+2).', ar:'بالنسبة للمؤشر p، فإن p[2] تعادل *(p+2).', correct:true},
+{type:'mcq', part:1, en:'What should we avoid when using pointers?', ar:'ماذا يجب أن نتجنب عند استخدام المؤشرات؟', opts:['Uninitialized pointers, nullptr dereference, dangling pointers, out-of-bounds','Using pointers at all','Declaring pointers','Passing pointers to functions'], correct:0},
+
+// ============ PART 2: Classes & Objects (17 questions) - From Summary 2 ============
+{type:'mcq', part:2, en:'What does OOP organize software around?', ar:'حول ماذا ينظم الـ OOP البرمجيات؟', opts:['Objects that hold data and the functions working on it','Loops only','Files only','Variables only'], correct:0},
+{type:'tf', part:2, en:'A class is a blueprint, and an object is an instance of it.', ar:'الكلاس هو مخطط (blueprint)، والكائن هو نسخة (instance) منه.', correct:true},
+{type:'mcq', part:2, en:'Data members are the state, and member functions are the:', ar:'أعضاء البيانات هي الحالة (state)، والدوال الأعضاء هي:', opts:['Behavior','Files','Loops','Variables'], correct:0},
+{type:'mcq', part:2, en:'Which operator is used to access class members?', ar:'أي عامل يُستخدم للوصول إلى أعضاء الكلاس؟', opts:['The dot operator (.)','The star operator (*)','The ampersand (&)','The hash (#)'], correct:0},
+{type:'mcq', part:2, en:'Public members are:', ar:'الأعضاء public هم:', opts:['Reachable from outside the class','Hidden from everyone','Only for the class itself','Deleted automatically'], correct:0},
+{type:'mcq', part:2, en:'Private members are:', ar:'الأعضاء private هم:', opts:['Not reachable from outside the class','Reachable from anywhere','Deleted automatically','Public by default'], correct:0},
+{type:'tf', part:2, en:'Class members are private by default.', ar:'أعضاء الكلاس يكونون private افتراضياً.', correct:true},
+{type:'mcq', part:2, en:'What does a setter do?', ar:'ماذا يفعل الـ setter؟', opts:['Changes a private value (and can validate it)','Deletes a value','Prints a value','Reads a file'], correct:0},
+{type:'mcq', part:2, en:'What does a getter do?', ar:'ماذا يفعل الـ getter؟', opts:['Returns the private value','Changes the class name','Deletes the object','Creates a new class'], correct:0},
+{type:'mcq', part:2, en:'When is a constructor called?', ar:'متى يُستدعى الـ constructor؟', opts:['Automatically when an object is created','When the object is deleted','Never','Only inside main'], correct:0},
+{type:'tf', part:2, en:'A constructor has the same name as the class.', ar:'الـ constructor له نفس اسم الكلاس.', correct:true},
+{type:'tf', part:2, en:'A constructor has a return type like int or void.', ar:'الـ constructor له نوع إرجاع مثل int أو void.', correct:false},
+{type:'mcq', part:2, en:'If a class has only a parameterized constructor, what happens with "Student s;"?', ar:'إذا كان الكلاس له parameterized constructor فقط، ماذا يحدث عند كتابة "Student s;"؟', opts:['It does not compile (no default constructor)','It works fine','It creates a default object','It returns null'], correct:0},
+{type:'tf', part:2, en:'Each object has its own state (its own copy of data members).', ar:'كل كائن له حالته الخاصة (نسخته الخاصة من أعضاء البيانات).', correct:true},
+{type:'mcq', part:2, en:'In the Student example, setAge(int a) with "if(a>=0) age=a;" does:', ar:'في مثال Student، الدالة setAge(int a) مع "if(a>=0) age=a;" تقوم بـ:', opts:['Validate the value before storing it','Delete the age','Print the age','Ignore the value'], correct:0},
+{type:'mcq', part:2, en:'Student s1("Ali",20); calls:', ar:'السطر Student s1("Ali",20); يستدعي:', opts:['The parameterized constructor','The default constructor','A setter','A getter'], correct:0},
+{type:'tf', part:2, en:'There are three access specifiers in C++: public, private, and protected.', ar:'يوجد ثلاثة محددات وصول في C++: public و private و protected.', correct:true},
+
+// ============ PART 3: Encapsulation (17 questions) - From Summary 3 ============
+{type:'mcq', part:3, en:'Encapsulation means:', ar:'الـ Encapsulation يعني:', opts:['Keeping data and operations together and controlling access','Making everything public','Deleting data','Using arrays only'], correct:0},
+{type:'mcq', part:3, en:'Sensitive data should be declared as:', ar:'البيانات الحساسة يجب أن تُعلن كـ:', opts:['private','public','protected','global'], correct:0},
+{type:'mcq', part:3, en:'Controlled access is given through:', ar:'الوصول المتحكم فيه يُعطى من خلال:', opts:['Public get/set methods','Public data members','Global variables','Files'], correct:0},
+{type:'mcq', part:3, en:'Data Hiding means:', ar:'إخفاء البيانات (Data Hiding) يعني:', opts:['Restricting direct access to a class\'s internal data','Showing all data','Deleting data','Copying data'], correct:0},
+{type:'mcq', part:3, en:'The keyword "private" means:', ar:'الكلمة المفتاحية "private" تعني:', opts:['Inside the class only','Accessible from outside','Deleted automatically','Global access'], correct:0},
+{type:'mcq', part:3, en:'The keyword "public" means:', ar:'الكلمة المفتاحية "public" تعني:', opts:['Accessible from outside','Inside the class only','Deleted automatically','No access'], correct:0},
+{type:'mcq', part:3, en:'In the Employee class, setSalary(50000) does:', ar:'في كلاس Employee، setSalary(50000) يقوم بـ:', opts:['Stores 50000 in the salary variable','Prints the salary','Deletes the salary','Returns the salary'], correct:0},
+{type:'mcq', part:3, en:'In the Employee class, getSalary() does:', ar:'في كلاس Employee، getSalary() يقوم بـ:', opts:['Returns the stored salary value','Changes the salary','Deletes the salary','Prints nothing'], correct:0},
+{type:'mcq', part:3, en:'In the Car class, accelerate(20) does:', ar:'في كلاس Car، accelerate(20) يقوم بـ:', opts:['Adds 20 to the speed (speed += amount)','Subtracts 20 from speed','Sets speed to 20','Deletes speed'], correct:0},
+{type:'mcq', part:3, en:'In the Employee class, increaseSalary(1000) does:', ar:'في كلاس Employee، increaseSalary(1000) يقوم بـ:', opts:['Adds 1000 to the salary (salary += amount)','Subtracts 1000','Sets salary to 1000','Deletes salary'], correct:0},
+{type:'mcq', part:3, en:'In the Calculator class, divide() checks for:', ar:'في كلاس Calculator، divide() يتحقق من:', opts:['Division by zero (num2 != 0)','Negative numbers only','Strings','Files'], correct:0},
+{type:'mcq', part:3, en:'In the MobilePhone class, the battery is kept between:', ar:'في كلاس MobilePhone، تُحفظ البطارية بين:', opts:['0 and 100','0 and 50','1 and 1000','Any value'], correct:0},
+{type:'mcq', part:3, en:'In the Book class, changeTitle("New") does:', ar:'في كلاس Book، changeTitle("New") يقوم بـ:', opts:['Changes the book title to "New"','Deletes the book','Creates a new book','Prints the title'], correct:0},
+{type:'tf', part:3, en:'One benefit of encapsulation is better control over data.', ar:'إحدى فوائد الـ encapsulation هي التحكم الأفضل في البيانات.', correct:true},
+{type:'tf', part:3, en:'One benefit of encapsulation is more security.', ar:'إحدى فوائد الـ encapsulation هي أمان أكثر.', correct:true},
+{type:'tf', part:3, en:'Encapsulation groups data with its related functions.', ar:'الـ encapsulation يجمع البيانات مع دوالها المتعلقة.', correct:true},
+{type:'tf', part:3, en:'One benefit of encapsulation is easier changes.', ar:'إحدى فوائد الـ encapsulation هي تسهيل التغييرات.', correct:true},
+
+// ============ PART 4: Inheritance (17 questions) - From Summary 4 ============
+{type:'mcq', part:4, en:'Inheritance means:', ar:'الـ Inheritance (الوراثة) تعني:', opts:['A class acquires the members of another class, promoting code reuse','Deleting a class','Copying files','Creating arrays'], correct:0},
+{type:'tf', part:4, en:'A Derived class inherits from a Base class.', ar:'الكلاس المشتق (Derived) يرث من الكلاس الأساسي (Base).', correct:true},
+{type:'mcq', part:4, en:'Inheritance promotes:', ar:'الوراثة تُعزز:', opts:['Code reuse','Code deletion','File size','Errors'], correct:0},
+{type:'mcq', part:4, en:'In the Animal example, Dog::sound() prints:', ar:'في مثال Animal، الدالة Dog::sound() تطبع:', opts:['"Dog barks"','"Animal makes a sound"','"Cat meows"','"Cow moos"'], correct:0},
+{type:'mcq', part:4, en:'Single inheritance means:', ar:'الوراثة الفردية (Single) تعني:', opts:['One derived class from one base class','One base and many derived','No inheritance','Deleting classes'], correct:0},
+{type:'tf', part:4, en:'In single inheritance, the base constructor runs first.', ar:'في الوراثة الفردية، الـ constructor الخاص بـ base يعمل أولاً.', correct:true},
+{type:'mcq', part:4, en:'Multiple inheritance means:', ar:'الوراثة المتعددة (Multiple) تعني:', opts:['One class inherits from several base classes','One base and one derived','No inheritance','Deleting classes'], correct:0},
+{type:'mcq', part:4, en:'AmphibiousVehicle inherits from:', ar:'الكلاس AmphibiousVehicle يرث من:', opts:['LandVehicle and WaterVehicle','Only LandVehicle','Only WaterVehicle','Nothing'], correct:0},
+{type:'mcq', part:4, en:'Multilevel inheritance means:', ar:'الوراثة متعددة المستويات (Multilevel) تعني:', opts:['A class derived from another derived class','One base and one derived','No inheritance','Deleting classes'], correct:0},
+{type:'mcq', part:4, en:'Vehicle → FourWheeler → Car is an example of:', ar:'Vehicle → FourWheeler → Car هو مثال على:', opts:['Multilevel inheritance','Single inheritance','Multiple inheritance','No inheritance'], correct:0},
+{type:'mcq', part:4, en:'Hierarchical inheritance means:', ar:'الوراثة الهرمية (Hierarchical) تعني:', opts:['Several derived classes share one base class','One derived and one base','No base class','Deleting classes'], correct:0},
+{type:'mcq', part:4, en:'Car and Bus both inheriting from Vehicle is:', ar:'كلا Car و Bus يرثان من Vehicle، وهذا يُعد:', opts:['Hierarchical inheritance','Single inheritance','Multiple inheritance','No inheritance'], correct:0},
+{type:'mcq', part:4, en:'Hybrid inheritance means:', ar:'الوراثة الهجينة (Hybrid) تعني:', opts:['Two or more inheritance types combined','One type only','No inheritance','Deleting classes'], correct:0},
+{type:'mcq', part:4, en:'Advantages of inheritance include:', ar:'مزايا الوراثة تشمل:', opts:['Less duplication, easier maintenance, hierarchy, runtime polymorphism, extensibility','More errors','Slower code','Bigger files'], correct:0},
+{type:'mcq', part:4, en:'The "virtual" keyword enables:', ar:'الكلمة المفتاحية "virtual" تُمكّن:', opts:['Runtime polymorphism','Deleting the function','Making it private','Creating a file'], correct:0},
+{type:'tf', part:4, en:'Without virtual, a base pointer calls the base version of the function.', ar:'بدون virtual، مؤشر الـ base يستدعي نسخة الـ base من الدالة.', correct:true},
+{type:'tf', part:4, en:'Without virtual, override causes hiding of the base function.', ar:'بدون virtual، الـ override يسبب إخفاء (hiding) لدالة الـ base.', correct:true},
+
+// ============ PART 5: Abstraction Basics (16 questions) - From Summary 6 (part 1) ============
+{type:'mcq', part:5, en:'Abstraction means:', ar:'الـ Abstraction (التجريد) يعني:', opts:['Expose essential operations and hide implementation details','Showing all code','Deleting functions','Creating files'], correct:0},
+{type:'mcq', part:5, en:'Abstraction shows:', ar:'الـ Abstraction يُظهر:', opts:['What an object does, not how','All internal code','Private data only','File names'], correct:0},
+{type:'mcq', part:5, en:'Benefits of abstraction include:', ar:'فوائد الـ abstraction تشمل:', opts:['Less complexity, easier use and maintenance, common interfaces','More complexity','Slower code','Bigger files'], correct:0},
+{type:'mcq', part:5, en:'In the Car class, the start() function is:', ar:'في كلاس Car، الدالة start() هي:', opts:['public','private','protected','deleted'], correct:0},
+{type:'mcq', part:5, en:'In the Car class, prepareFuel() and startEngine() are:', ar:'في كلاس Car، الدالتان prepareFuel() و startEngine() هما:', opts:['private','public','protected','deleted'], correct:0},
+{type:'mcq', part:5, en:'When we call c.start() in the Car example, the output is:', ar:'عند استدعاء c.start() في مثال Car، الناتج هو:', opts:['Fuel is ready, Engine started, Car is ready','Only Car is ready','Nothing','An error'], correct:0},
+{type:'mcq', part:5, en:'An abstract class has at least:', ar:'الـ abstract class يحتوي على الأقل على:', opts:['One pure virtual function','One public function','One private variable','One file'], correct:0},
+{type:'tf', part:5, en:'An abstract class cannot be instantiated (you cannot create an object from it).', ar:'الـ abstract class لا يمكن إنشاء كائن (instance) منه.', correct:true},
+{type:'mcq', part:5, en:'A pure virtual function is written as:', ar:'الدالة الافتراضية البحتة (pure virtual) تُكتب كالتالي:', opts:['virtual void area() = 0;','void area();','int area()','area()'], correct:0},
+{type:'tf', part:5, en:'The "= 0" in a function declaration means it is a pure virtual function.', ar:'الرمز "= 0" في تعريف الدالة يعني أنها pure virtual function.', correct:true},
+{type:'mcq', part:5, en:'The area formula for Rectangle is:', ar:'صيغة مساحة المستطيل هي:', opts:['Length × Width','Side × Side','3.14 × r × r','Length + Width'], correct:0},
+{type:'mcq', part:5, en:'The area formula for Square is:', ar:'صيغة مساحة المربع هي:', opts:['Side × Side','Length × Width','3.14 × r × r','2 × Side'], correct:0},
+{type:'mcq', part:5, en:'The area formula for Circle is:', ar:'صيغة مساحة الدائرة هي:', opts:['3.14 × r × r','Length × Width','Side × Side','2 × r'], correct:0},
+{type:'tf', part:5, en:'Each shape (Rectangle, Square, Circle) implements area() with its own formula.', ar:'كل شكل (Rectangle, Square, Circle) يطبق area() بصيغته الخاصة.', correct:true},
+{type:'mcq', part:5, en:'Abstraction is achieved with:', ar:'الـ abstraction يتحقق من خلال:', opts:['Access modifiers and abstract classes','Only loops','Only files','Only variables'], correct:0},
+{type:'tf', part:5, en:'A common interface is a benefit of abstraction.', ar:'واجهة مشتركة (common interface) هي فائدة من فوائد الـ abstraction.', correct:true},
+
+// ============ PART 6: Advanced Abstraction (16 questions) - From Summary 6 (part 2) ============
+{type:'mcq', part:6, en:'Abstraction with polymorphism means:', ar:'الـ Abstraction مع الـ polymorphism يعني:', opts:['Abstraction defines the operation; polymorphism picks the implementation at runtime','They are unrelated','Only one is used','They delete each other'], correct:0},
+{type:'tf', part:6, en:'Shape* shapes[] can call the correct area() for each shape at runtime.', ar:'المصفوف Shape* shapes[] يمكنها استدعاء area() الصحيحة لكل شكل في وقت التشغيل.', correct:true},
+{type:'mcq', part:6, en:'If a derived class (like Rectangle) does not implement area(), what happens when creating an object?', ar:'إذا لم يطبق كلاس مشتق (مثل Rectangle) الدالة area()، ماذا يحدث عند إنشاء كائن؟', opts:['Compilation error','Works fine','Returns 0','Prints nothing'], correct:0},
+{type:'tf', part:6, en:'A derived class that does not implement the pure virtual function stays abstract.', ar:'الكلاس المشتق الذي لا يطبق الدالة pure virtual يبقى abstract.', correct:true},
+{type:'mcq', part:6, en:'The "override" keyword helps:', ar:'الكلمة المفتاحية "override" تساعد في:', opts:['Ensure correct function overriding','Delete the function','Make it private','Create a file'], correct:0},
+{type:'tf', part:6, en:'Abstract classes define a common interface for derived classes.', ar:'الـ abstract classes تُعرّف واجهة مشتركة (common interface) للكلاسات المشتقة.', correct:true},
+{type:'tf', part:6, en:'Every derived class must implement all pure virtual functions to be instantiable.', ar:'كل كلاس مشتق يجب أن يطبق كل الدوال pure virtual ليصبح قابلاً لإنشاء كائنات منه.', correct:true},
+{type:'mcq', part:6, en:'Abstraction reduces:', ar:'الـ Abstraction يقلل:', opts:['Complexity for the user','Code size only','Nothing','File count'], correct:0},
+{type:'tf', part:6, en:'Abstraction makes maintenance easier.', ar:'الـ Abstraction يجعل الصيانة أسهل.', correct:true},
+{type:'mcq', part:6, en:'In the Car class, start() internally calls:', ar:'في كلاس Car، الدالة start() تستدعي داخلياً:', opts:['prepareFuel() and startEngine()','Nothing','Only display()','Only main()'], correct:0},
+{type:'tf', part:6, en:'In the Car class, prepareFuel() and startEngine() are private functions.', ar:'في كلاس Car، الدالتان prepareFuel() و startEngine() هما private.', correct:true},
+{type:'mcq', part:6, en:'Runtime polymorphism means:', ar:'الـ polymorphism في وقت التشغيل يعني:', opts:['The correct function is chosen at runtime based on object type','Functions are deleted','Only one function exists','No function runs'], correct:0},
+{type:'tf', part:6, en:'Virtual functions enable runtime polymorphism.', ar:'الدوال الافتراضية (virtual) تُمكّن الـ polymorphism في وقت التشغيل.', correct:true},
+{type:'mcq', part:6, en:'Encapsulation vs Abstraction: Encapsulation...', ar:'الـ Encapsulation مقابل الـ Abstraction: الـ Encapsulation...', opts:['Controls access to data','Hides how the work is done','Deletes data','Creates files'], correct:0},
+{type:'mcq', part:6, en:'Encapsulation vs Abstraction: Abstraction...', ar:'الـ Encapsulation مقابل الـ Abstraction: الـ Abstraction...', opts:['Hides how the work is done','Controls access to data','Deletes data','Creates files'], correct:0},
+{type:'mcq', part:6, en:'In BankAccount.withdraw(int amount), the check is:', ar:'في BankAccount.withdraw(int amount)، التحقق يكون:', opts:['amount > 0 && amount <= balance','amount > balance only','amount < 0 only','No check'], correct:0}
+];
+
+const partInfo = {
+1:{icon:'🔧', title:'Part 1: Functions, Pointers & Arrays', titleAr:'الجزء 1: الدوال والمؤشرات والمصفوفات'},
+2:{icon:'🏗️', title:'Part 2: Classes & Objects', titleAr:'الجزء 2: الفئات والكائنات'},
+3:{icon:'🔒', title:'Part 3: Encapsulation', titleAr:'الجزء 3: التغليف'},
+4:{icon:'🌳', title:'Part 4: Inheritance', titleAr:'الجزء 4: الوراثة'},
+5:{icon:'🎭', title:'Part 5: Abstraction Basics', titleAr:'الجزء 5: أساسيات التجريد'},
+6:{icon:'⚡', title:'Part 6: Advanced Abstraction', titleAr:'الجزء 6: التجريد المتقدم'}
+};
+
+let currentQ = 0;
+let score = 0;
+let answers = new Array(questions.length).fill(null);
+let locked = new Array(questions.length).fill(false);
+
+const quizArea = document.getElementById('quizArea');
+const progress = document.getElementById('progress');
+const partBadge = document.getElementById('partBadge');
+
+function updateProgress(){
+const pct = ((currentQ) / questions.length) * 100;
+progress.style.width = pct + '%';
+}
+
+function showIntro(partNum){
+const info = partInfo[partNum];
+partBadge.textContent = `Part ${partNum} / الجزء ${partNum}`;
+quizArea.innerHTML = `
+<div class="part-intro">
+<div class="icon">${info.icon}</div>
+<h2>${info.title}</h2>
+<p style="direction:rtl;">${info.titleAr}</p>
+<p>Answer the questions carefully / أجب عن الأسئلة بعناية</p>
+<p style="font-size:14px; color:#888;">Questions are taken directly from the summaries / الأسئلة مأخوذة مباشرة من الملخصات</p>
+<button class="btn btn-start" onclick="startPart(${partNum})">Start / ابدأ ➜</button>
+</div>`;
+}
+
+function startPart(partNum){
+const idx = questions.findIndex(q => q.part === partNum);
+currentQ = idx;
+renderQuestion();
+}
+
+function renderQuestion(){
+if(currentQ >= questions.length){ showResult(); return; }
+const q = questions[currentQ];
+partBadge.textContent = `Part ${q.part} / الجزء ${q.part}`;
+updateProgress();
+const qNum = currentQ + 1;
+let html = `
+<div class="q-counter">Question ${qNum} / السؤال ${qNum} of 100 | ${q.type === 'mcq' ? 'MCQ / اختيار من متعدد' : 'True or False / صح أو خطأ'}</div>
+<div class="question-box">
+<div class="en">${q.en}</div>
+<div class="ar">${q.ar}</div>
+</div>`;
+if(q.type === 'mcq'){
+html += `<div class="options">`;
+const letters = ['A','B','C','D'];
+q.opts.forEach((opt, i) => {
+let cls = 'option';
+if(locked[currentQ]){
+if(i === q.correct) cls += ' correct';
+else if(answers[currentQ] === i) cls += ' wrong';
+} else if(answers[currentQ] === i){
+cls += ' selected';
+}
+html += `<div class="${cls}" onclick="selectMCQ(${i})"><span class="letter">${letters[i]}</span><span>${opt}</span></div>`;
+});
+html += `</div>`;
+} else {
+let trueCls = 'tf-btn', falseCls = 'tf-btn';
+if(locked[currentQ]){
+if(q.correct === true) trueCls += ' correct';
+else if(answers[currentQ] === true) trueCls += ' wrong';
+if(q.correct === false) falseCls += ' correct';
+else if(answers[currentQ] === false) falseCls += ' wrong';
+} else {
+if(answers[currentQ] === true) trueCls += ' selected';
+if(answers[currentQ] === false) falseCls += ' selected';
+}
+html += `<div class="tf-options">
+<button class="${trueCls}" onclick="selectTF(true)">✓ True / صحيح</button>
+<button class="${falseCls}" onclick="selectTF(false)">✗ False / خطأ</button>
+</div>`;
+}
+if(locked[currentQ]){
+const isCorrect = answers[currentQ] === q.correct;
+html += `<div class="feedback show ${isCorrect ? 'correct' : 'wrong'}">
+${isCorrect ? '✓ Correct! / إجابة صحيحة' : '✗ Wrong / إجابة خاطئة'}
+</div>`;
+}
+const isLast = currentQ === questions.length - 1;
+const nextText = isLast ? 'Show Result / عرض النتيجة 🏆' : 'Next / التالي ➜';
+html += `<div class="nav-buttons">
+<button class="btn btn-next" onclick="nextQuestion()" ${answers[currentQ] === null ? 'disabled' : ''}>${nextText}</button>
+</div>`;
+quizArea.innerHTML = html;
+}
+
+function selectMCQ(i){
+if(locked[currentQ]) return;
+answers[currentQ] = i;
+locked[currentQ] = true;
+const q = questions[currentQ];
+if(i === q.correct) score++;
+renderQuestion();
+}
+
+function selectTF(val){
+if(locked[currentQ]) return;
+answers[currentQ] = val;
+locked[currentQ] = true;
+const q = questions[currentQ];
+if(val === q.correct) score++;
+renderQuestion();
+}
+
+function nextQuestion(){
+currentQ++;
+if(currentQ >= questions.length){ showResult(); return; }
+const prevPart = questions[currentQ-1].part;
+const nextPart = questions[currentQ].part;
+if(nextPart !== prevPart){
+showIntro(nextPart);
+} else {
+renderQuestion();
+}
+}
+
+function showResult(){
+progress.style.width = '100%';
+partBadge.textContent = 'Result / النتيجة';
+const pct = Math.round((score / 100) * 100);
+let msg = '', msgAr = '';
+if(pct >= 90){ msg = 'Excellent! 🌟'; msgAr = 'ممتاز!'; }
+else if(pct >= 75){ msg = 'Very Good! 👏'; msgAr = 'جيد جداً!'; }
+else if(pct >= 60){ msg = 'Good! 👍'; msgAr = 'جيد!'; }
+else if(pct >= 50){ msg = 'Passed ✓'; msgAr = 'ناجح'; }
+else { msg = 'Try Again 💪'; msgAr = 'حاول مرة أخرى'; }
+quizArea.innerHTML = `
+<div class="result-box">
+<h2>${msg}</h2>
+<p class="sub">${msgAr}</p>
+<div class="score-circle">
+<div class="num">${score}</div>
+<div class="label">/ 100</div>
+</div>
+<div class="score-details">
+<div class="detail-box">
+<div class="val">${pct}%</div>
+<div class="lbl">Percentage / النسبة</div>
+</div>
+<div class="detail-box">
+<div class="val">${score}</div>
+<div class="lbl">Correct / صحيحة</div>
+</div>
+<div class="detail-box">
+<div class="val">${100 - score}</div>
+<div class="lbl">Wrong / خاطئة</div>
+</div>
+</div>
+<button class="btn btn-restart" onclick="restart()">🔄 Restart / إعادة</button>
+</div>`;
+}
+
+function restart(){
+currentQ = 0;
+score = 0;
+answers = new Array(questions.length).fill(null);
+locked = new Array(questions.length).fill(false);
+showIntro(1);
+}
+
+showIntro(1);
+</script>
+</body>
+</html>
